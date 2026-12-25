@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% from 'forms.html' import token, field, error %}
+{% block title %}Счета и категории{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Счета и категории</h1><p class="muted">Все суммы в российских рублях. Поля со * обязательны.</p></div></div>
+<div class="two-columns">
+  <section class="panel"><h2>Новый счёт</h2><form action="{{ url_for('add_account') }}" method="post">{{ token(csrf_token) }}
+    {{ field('Название','name',form if section=='account' else {},errors if section=='account' else {},placeholder='Например, Карта') }}
+    {{ field('Начальный остаток, ₽','initial_balance',form if section=='account' else {'initial_balance':'0'},errors if section=='account' else {}) }}
+    <button>Создать счёт</button></form></section>
+  <section class="panel"><h2>Новая категория</h2><form action="{{ url_for('add_category') }}" method="post">{{ token(csrf_token) }}
+    {{ field('Название','name',form if section=='category' else {},errors if section=='category' else {},placeholder='Например, Продукты') }}
+    <label>Тип *<select name="kind" required><option value="expense" {% if form.get('kind')=='expense' %}selected{% endif %}>Расход</option><option value="income" {% if form.get('kind')=='income' %}selected{% endif %}>Доход</option></select>{{ error(errors if section=='category' else {}, 'kind') }}</label>
+    <button>Создать категорию</button></form></section>
+</div>
+<section class="panel"><h2>Счета</h2>{% if accounts %}<div class="table-scroll"><table><thead><tr><th>Название</th><th>Статус</th><th class="num">Начальный</th><th class="num">Остаток</th><th>Действие</th></tr></thead><tbody>
+{% for a in accounts %}<tr><td>{{ a.name }}</td><td>{{ 'Активен' if a.active else 'Архив' }}</td><td class="num">{{ a.initial_balance|money }}</td><td class="num {% if a.balance<0 %}negative{% endif %}">{{ a.balance|money }}</td><td>{% if a.active %}<form method="post" action="{{ url_for('archive_account', account_id=a.id) }}" data-confirm="Счёт с операциями будет архивирован, без операций — удалён. Продолжить?">{{ token(csrf_token) }}<button class="secondary small">Архив / удаление</button></form>{% else %}—{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">Создайте первый счёт.</div>{% endif %}</section>
+<section class="panel"><h2>Категории</h2>{% if categories %}<div class="table-scroll"><table><thead><tr><th>Название</th><th>Тип</th></tr></thead><tbody>{% for c in categories %}<tr><td>{{ c.name }}</td><td class="{{ 'positive' if c.kind=='income' else 'negative' }}">{{ kinds[c.kind] }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty">Категорий пока нет.</div>{% endif %}</section>
+{% endblock %}

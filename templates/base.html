@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Финансы{% endblock %} — Финансовый менеджер</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+  <header class="topbar"><div class="container topbar-inner">
+    <a class="brand" href="{{ url_for('overview') }}">Финансы<span> / RUB</span></a>
+    <nav aria-label="Разделы">
+      {% for endpoint, label in [('overview','Обзор'),('accounts_page','Счета и категории'),('operations_page','Журнал операций'),('goals_page','Цели')] %}
+      <a href="{{ url_for(endpoint) }}" class="{% if request.endpoint == endpoint or (endpoint == 'operations_page' and request.endpoint == 'operation_form') %}selected{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </div></header>
+  <main class="container">
+    {% for message in get_flashed_messages() %}<p role="status" class="notice">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="container">Персональный финансовый менеджер · Учебный проект</footer>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% from 'forms.html' import token, field, error %}
+{% block title %}{{ 'Изменение операции' if old else 'Новая операция' }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>{{ 'Изменение операции' if old else 'Новая операция' }}</h1><p class="muted">Поля со * обязательны</p></div><a href="{{ url_for('operations_page') }}">Вернуться к журналу</a></div>
+<section class="panel form-panel">
+{% if not accounts %}<p class="notice">Сначала <a href="{{ url_for('accounts_page') }}">создайте счёт и категории</a>.</p>{% endif %}
+<form method="post" id="operation-form">{{ token(csrf_token) }}
+  <label>Тип *<select name="kind" id="kind" required>{% for key,label in kinds.items() %}<option value="{{ key }}" {% if form.get('kind')==key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>{{ error(errors,'kind') }}</label>
+  {{ field('Дата','date',form,errors,type='date') }}{{ field('Сумма, ₽','amount',form,errors,placeholder='0,00') }}
+  <label>Счёт *<select name="account_id" required><option value="">Выберите счёт</option>{% for a in accounts %}{% if a.active or (old and old.account_id==a.id) %}<option value="{{ a.id }}" {% if form.get('account_id')|string==a.id|string %}selected{% endif %}>{{ a.name }}{% if not a.active %} (архив){% endif %}</option>{% endif %}{% endfor %}</select>{{ error(errors,'account_id') }}</label>
+  <label id="category-field">Категория *<select name="category_id" id="category"><option value="">Выберите категорию</option>{% for c in categories %}<option value="{{ c.id }}" data-kind="{{ c.kind }}" {% if form.get('category_id')|string==c.id|string %}selected{% endif %}>{{ c.name }} ({{ kinds[c.kind] }})</option>{% endfor %}</select>{{ error(errors,'category_id') }}</label>
+  <label id="recipient-field">Счёт-получатель *<select name="recipient_id" id="recipient"><option value="">Выберите счёт</option>{% for a in accounts %}{% if a.active or (old and old.recipient_id==a.id) %}<option value="{{ a.id }}" {% if form.get('recipient_id')|string==a.id|string %}selected{% endif %}>{{ a.name }}{% if not a.active %} (архив){% endif %}</option>{% endif %}{% endfor %}</select>{{ error(errors,'recipient_id') }}</label>
+  <label>Комментарий<textarea name="comment" maxlength="500" rows="3">{{ form.get('comment','') }}</textarea>{{ error(errors,'comment') }}</label>
+  <div class="actions"><button>Сохранить</button><a class="button secondary" href="{{ url_for('operations_page') }}">Отмена</a></div>
+</form></section>
+{% endblock %}

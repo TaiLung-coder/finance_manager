@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Обзор{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Обзор финансов</h1><p class="muted">Текущий месяц: {{ month }}</p></div><a class="button" href="{{ url_for('operation_form') }}">+ Новая операция</a></div>
+<div class="metrics">
+  <section class="panel metric"><p>Общий остаток</p><strong class="{% if total < 0 %}negative{% endif %}">{{ total|money }}</strong><small>Все счета, включая архивные</small></section>
+  <section class="panel metric"><p>Доходы за месяц</p><strong class="positive">{{ totals.income|money }}</strong><small>Без учёта переводов</small></section>
+  <section class="panel metric"><p>Расходы за месяц</p><strong class="negative">{{ totals.expense|money }}</strong><small>Без учёта переводов</small></section>
+</div>
+<section class="panel"><div class="section-heading"><h2>Остатки на счетах</h2><a href="{{ url_for('accounts_page') }}">Управление счетами</a></div>
+{% if accounts %}<div class="table-scroll"><table><thead><tr><th>Название</th><th>Статус</th><th class="num">Остаток</th></tr></thead><tbody>
+{% for a in accounts %}<tr><td>{{ a.name }}</td><td><span class="status {% if not a.active %}archived{% endif %}">{{ 'Активен' if a.active else 'Архив' }}</span></td><td class="num {% if a.balance < 0 %}negative{% endif %}">{{ a.balance|money }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">Счетов пока нет. <a href="{{ url_for('accounts_page') }}">Создайте первый счёт</a>.</div>{% endif %}
+</section>
+{% endblock %}

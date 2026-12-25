@@ -1,0 +1,8 @@
+{% macro token(csrf_token) %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endmacro %}
+{% macro error(errors, key) %}{% if errors.get(key) %}<span class="error" role="alert">{{ errors[key] }}</span>{% endif %}{% endmacro %}
+{% macro field(label, key, form, errors, type='text', placeholder='', required=true) %}
+<label>{{ label }}{% if required %} *{% endif %}
+  <input type="{{ type }}" name="{{ key }}" value="{{ form.get(key, '') }}" placeholder="{{ placeholder }}" {% if required %}required{% endif %}>
+  {{ error(errors,key) }}
+</label>
+{% endmacro %}

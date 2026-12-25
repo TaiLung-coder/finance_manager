@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% from 'forms.html' import token, field, error %}
+{% block title %}Журнал операций{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Журнал операций</h1><p class="muted">Доходы, расходы и переводы</p></div><a class="button" href="{{ url_for('operation_form') }}">+ Новая операция</a></div>
+<section class="panel"><form method="get" class="filters">
+  {{ field('С даты','date_from',filters,errors,type='date',required=false) }}{{ field('По дату','date_to',filters,errors,type='date',required=false) }}
+  <label>Счёт<select name="account_id"><option value="">Все счета</option>{% for a in accounts %}<option value="{{ a.id }}" {% if filters.get('account_id','')|string==a.id|string %}selected{% endif %}>{{ a.name }}</option>{% endfor %}</select>{{ error(errors,'account_id') }}</label>
+  <label>Категория<select name="category_id"><option value="">Все категории</option>{% for c in categories %}<option value="{{ c.id }}" {% if filters.get('category_id','')|string==c.id|string %}selected{% endif %}>{{ c.name }} ({{ kinds[c.kind] }})</option>{% endfor %}</select>{{ error(errors,'category_id') }}</label>
+  <div class="actions"><button>Применить</button><a class="button secondary" href="{{ url_for('operations_page') }}">Сбросить</a></div>
+</form></section>
+<section class="panel"><div class="section-heading"><h2>Операции</h2><span class="muted">Найдено: {{ operations|length }}</span></div>
+{% if operations %}<div class="table-scroll"><table><thead><tr><th>Дата</th><th>Тип</th><th>Счёт</th><th>Категория</th><th>Комментарий</th><th class="num">Сумма</th><th>Действия</th></tr></thead><tbody>
+{% for o in operations %}<tr><td>{{ o.date }}</td><td>{{ kinds[o.kind] }}</td><td>{{ o.account }}{% if o.recipient %} → {{ o.recipient }}{% endif %}</td><td>{{ o.category or '—' }}</td><td class="comment">{{ o.comment or '—' }}</td><td class="num {{ 'positive' if o.kind=='income' else 'negative' if o.kind=='expense' else '' }}">{{ '+' if o.kind=='income' else '−' if o.kind=='expense' else '' }}{{ o.amount|money }}</td><td><div class="actions"><a href="{{ url_for('operation_form', operation_id=o.id) }}">Изменить</a><form method="post" action="{{ url_for('delete_operation',operation_id=o.id) }}" data-confirm="Удалить эту операцию?">{{ token(csrf_token) }}<button class="danger small">Удалить</button></form></div></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">{% if errors %}Исправьте ошибки фильтра.{% else %}Операций нет. Добавьте операцию или измените фильтры.{% endif %}</div>{% endif %}</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% from 'forms.html' import token, field %}
+{% block title %}Финансовые цели{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Финансовые цели</h1><p class="muted">Накопления учитываются информационно и не изменяют остатки счетов.</p></div></div>
+<div class="two-columns goal-layout"><section class="panel"><h2>{{ 'Изменить цель' if old else 'Новая цель' }}</h2><form method="post">{{ token(csrf_token) }}
+{{ field('Название','name',form,errors,placeholder='Например, Поездка') }}{{ field('Целевая сумма, ₽','target',form,errors) }}{{ field('Накоплено, ₽','saved',form,errors) }}{{ field('Срок','deadline',form,errors,type='date') }}
+<div class="actions"><button>Сохранить цель</button>{% if old %}<a class="button secondary" href="{{ url_for('goals_page') }}">Отмена</a>{% endif %}</div></form></section>
+<div class="goal-list">{% for goal in goals %}{% set progress=percentage(goal.saved,goal.target) %}<article class="panel"><div class="section-heading"><h2>{{ goal.name }}</h2><span class="status {{ 'archived' if goal.deadline < today and goal.saved < goal.target else '' }}">{{ 'Достигнута' if goal.saved >= goal.target else 'Срок прошёл' if goal.deadline < today else 'В процессе' }}</span></div><div class="goal-value"><strong>{{ goal.saved|money }}</strong><span>из {{ goal.target|money }}</span></div><progress max="100" value="{{ [progress,100]|min }}"></progress><div class="section-heading"><span>{{ '%.2f'|format(progress)|replace('.',',') }}%</span><span class="muted">Срок: {{ goal.deadline }}</span></div><a href="{{ url_for('goals_page',goal_id=goal.id) }}">Изменить накопления</a></article>{% else %}<div class="panel empty">Целей пока нет. Создайте первую цель.</div>{% endfor %}</div></div>
+{% endblock %}
